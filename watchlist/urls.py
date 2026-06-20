@@ -6,4 +6,6 @@ app_name = 'watchlist'
 urlpatterns = [
     # Home page
     path('', views.index, name='index'),
+    # Page that shows all genres
+    path('genres/', views.genres, name='genres')
 ]
