@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ genre.name }} - Watchlist</title>
+</head>
+<body>
+    <h1>Genre: {{ genre.name }}</h1>
+    
+    <h3>My Watchlist:</h3>
+    <ul>
+        {% for movie in movies %}
+            <li>
+                <strong>{{ movie.title }}</strong>
+                <p>{{ movie.review }}</p>
+                <small>Added on: {{ movie.date_added }}</small>
+                <br><br>
+            </li>
+        {% empty %}
+            <li>There are no movies tracked in this genre yet.</li>
+        {% endfor %}
+    </ul>
+
+    <p><a href="{% url 'watchlist:genres' %}">Back to all genres</a></p>
+</body>
+</html>

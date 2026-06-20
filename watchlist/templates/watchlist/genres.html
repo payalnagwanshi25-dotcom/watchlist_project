@@ -6,15 +6,15 @@
 </head>
 <body>
     <h1>Movie Genres</h1>
-    
-    <ul>
+   <ul>
         {% for genre in genres %}
-            <li>{{ genre.name }}</li>
+            <li>
+                <a href="{% url 'watchlist:genre' genre.id %}">{{ genre.name }}</a>
+            </li>
         {% empty %}
             <li>No genres have been added yet.</li>
         {% endfor %}
     </ul>
-
     <p><a href="{% url 'watchlist:index' %}">Return to Home Page</a></p>
 </body>
 </html>
