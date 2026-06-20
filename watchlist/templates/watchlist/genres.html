@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Genres - Watchlist</title>
-</head>
-<body>
+{% extends 'watchlist/base.html' %}
+
+{% block content %}
     <h1>Movie Genres</h1>
-   <ul>
+    
+    <ul>
         {% for genre in genres %}
             <li>
                 <a href="{% url 'watchlist:genre' genre.id %}">{{ genre.name }}</a>
@@ -15,6 +12,4 @@
             <li>No genres have been added yet.</li>
         {% endfor %}
     </ul>
-    <p><a href="{% url 'watchlist:index' %}">Return to Home Page</a></p>
-</body>
-</html>
+{% endblock content %}

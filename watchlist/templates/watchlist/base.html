@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Watchlist</title>
+</head>
+<body>
+
+    <!-- This navigation bar will appear on EVERY page automatically -->
+    <nav>
+        <a href="{% url 'watchlist:index' %}">Home</a> — 
+        <a href="{% url 'watchlist:genres' %}">All Genres</a>
+    </nav>
+    <hr>
+
+    <!-- This placeholder is where our other templates will inject their content -->
+    {% block content %}{% endblock content %}
+
+</body>
+</html>
