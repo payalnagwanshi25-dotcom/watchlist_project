@@ -1,19 +1,30 @@
 {% extends 'watchlist/base.html' %}
 
 {% block content %}
-    <h1>Genre: {{ genre.name }}</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h1 class="text-dark">Genre: <span class="text-capitalize text-success">{{ genre.name }}</span></h1>
+        <a href="{% url 'watchlist:new_movie' genre.id %}" class="btn btn-outline-success btn-sm">+ Add Movie Review</a>
+    </div>
     
-    <h3>My Watchlist:</h3>
-    <ul>
-        {% for movie in movies %}
-            <li>
-                <strong>{{ movie.title }}</strong>
-                <p>{{ movie.review }}</p>
-                <small>Added on: {{ movie.date_added }}</small>
-                <br><br>
-            </li>
-        {% empty %}
-            <li>There are no movies tracked in this genre yet.</li>
-        {% endfor %}
-    </ul>
+    <h4 class="text-secondary mb-3">My Watchlist</h4>
+
+    {% for movie in movies %}
+        <div class="card mb-3 border-start border-4 border-success shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title fw-bold text-dark">{{ movie.title }}</h5>
+                <p class="card-text text-muted bg-light p-3 rounded border">{{ movie.review }}</p>
+                <div class="card-footer bg-transparent border-0 p-0 text-end">
+                    <small class="text-muted">📅 Added on: {{ movie.date_added|date:"M d, Y" }}</small>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="alert alert-warning text-center" role="alert">
+            There are no movies tracked in this genre yet. Click the button above to add one!
+        </div>
+    {% endfor %}
+
+    <div class="mt-4">
+        <a href="{% url 'watchlist:genres' %}" class="text-decoration-none">← Back to All Genres</a>
+    </div>
 {% endblock content %}

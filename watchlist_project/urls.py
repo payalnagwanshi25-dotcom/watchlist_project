@@ -18,6 +18,10 @@ from django.contrib import admin
 from django.urls import path, include
 
 urlpatterns = [
-    path('admin/', admin.site.admin_site.urls if hasattr(admin.site, 'admin_site') else admin.site.urls),
-    path('', include('watchlist.urls'))
+    # Core Admin Panel
+    path('admin/', admin.site.urls),
+    
+    # App Routes (Notice we use include() strings, NOT direct view imports!)
+    path('', include('watchlist.urls')),
+    path('users/', include('users.urls')),
 ]

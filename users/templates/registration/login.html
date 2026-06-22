@@ -1,0 +1,23 @@
+{% extends 'watchlist/base.html' %}
+
+{% block content %}
+    <div class="card mx-auto shadow-sm" style="max-width: 400px; margin: 2rem auto;">
+        <div class="card-body">
+            <h2 class="card-title text-center mb-4 text-secondary">Sign In</h2>
+            
+            <form method="post" action="{% url 'users:login' %}">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                
+                <button name="submit" class="btn btn-warning w-100 fw-bold mt-2">Log In</button>
+                <input type="hidden" name="next" value="{% url 'watchlist:genres' %}" />
+            </form>
+        </div>
+    </div>
+{% endblock content %}

@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'watchlist',
+    'users',
 ]
 
 MIDDLEWARE = [
@@ -122,3 +123,9 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Authentication Redirect Configurations
+# Authentication Redirect Configurations
+LOGIN_REDIRECT_URL = 'watchlist:genres'
+LOGOUT_REDIRECT_URL = 'watchlist:index'
+LOGIN_URL = 'users:login'  # <-- Add this line right here!

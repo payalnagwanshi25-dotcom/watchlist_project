@@ -1,0 +1,13 @@
+{% extends 'watchlist/base.html' %}
+
+{% block content %}
+
+    <h3>Add a new movie review for <a href="{% url 'watchlist:genre' genre.id %}">{{ genre.name }}</a></h3>
+
+    <form action="{% url 'watchlist:new_movie' genre.id %}" method='post'>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button name="submit">Save Movie</button>
+    </form>
+
+{% endblock content %}

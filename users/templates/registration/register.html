@@ -1,0 +1,25 @@
+{% extends 'watchlist/base.html' %}
+
+{% block content %}
+    <div class="card mx-auto shadow-sm" style="max-width: 400px; margin: 2rem auto;">
+        <div class="card-body">
+            <h2 class="card-title text-center mb-4 text-secondary">Create Account</h2>
+            
+            <form method="post" action="{% url 'users:register' %}">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-text small text-muted" style="font-size: 0.8rem;">{{ field.help_text }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                
+                <button name="submit" class="btn btn-success w-100 fw-bold mt-2">Sign Up</button>
+            </form>
+        </div>
+    </div>
+{% endblock content %}
