@@ -9,10 +9,14 @@ from .forms import GenreForm, MovieForm
 
 from .models import Genre, Movie
 
+from django.contrib.auth.decorators import login_required
+
 # Create your views here.
+
 def index(request):
     """ The home page for the Watchlist App. """
     return render(request, 'watchlist/index.html')
+
 
 def genres(request):
     """Show all movie genres."""
@@ -29,7 +33,7 @@ def genre(request, genre_id):
     context = {'genre': genre, 'movies':movies}
     return render(request, 'watchlist/genre.html', context)
 
-
+@login_required
 def new_genre(request):
     """ Add a new genre."""
     if request.method != 'POST':
@@ -48,6 +52,7 @@ def new_genre(request):
     return render(request, 'watchlist/new_genre.html', context)
 
 
+@login_required
 def new_movie(request, genre_id):
     """Add a new movie entry for a particular genre."""
     genre = Genre.objects.get(id=genre_id)
@@ -67,6 +72,7 @@ def new_movie(request, genre_id):
     context = {'genre': genre, 'form': form}
     return render(request, 'watchlist/new_movie.html', context)
 
+@login_required
 def delete_movie(request, movie_id):
     """Fetch a movie by its ID and delete it."""
     movie = Movie.objects.get(id=movie_id)
@@ -74,6 +80,7 @@ def delete_movie(request, movie_id):
     movie.delete()
     return HttpResponseRedirect(reverse('watchlist:genre', args=[genre_id]))
 
+@login_required
 def delete_genre(request, genre_id):
     """Fetch a genre by its ID and delete it along with its movies."""
     genre = Genre.objects.get(id=genre_id)
