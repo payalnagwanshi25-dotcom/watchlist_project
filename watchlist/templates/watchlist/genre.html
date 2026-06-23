@@ -1,30 +1,69 @@
 {% extends 'watchlist/base.html' %}
 
 {% block content %}
-    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
-        <h1 class="text-dark">Genre: <span class="text-capitalize text-success">{{ genre.name }}</span></h1>
-        <a href="{% url 'watchlist:new_movie' genre.id %}" class="btn btn-outline-success btn-sm">+ Add Movie Review</a>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="text-secondary mb-1">Genre: {{ genre.name }}</h1>
+            <p class="text-muted small">Curated by: {{ genre.owner.username }}</p>
+        </div>
+        
+        {% if genre.owner == request.user %}
+            <a href="{% url 'watchlist:new_movie' genre.id %}" class="btn btn-primary shadow-sm">
+                ➕ Add New Movie
+            </a>
+        {% endif %}
     </div>
-    
-    <h4 class="text-secondary mb-3">My Watchlist</h4>
 
-    {% for movie in movies %}
-        <div class="card mb-3 border-start border-4 border-success shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title fw-bold text-dark">{{ movie.title }}</h5>
-                <p class="card-text text-muted bg-light p-3 rounded border">{{ movie.review }}</p>
-                <div class="card-footer bg-transparent border-0 p-0 text-end">
-                    <small class="text-muted">📅 Added on: {{ movie.date_added|date:"M d, Y" }}</small>
+    <div class="row">
+        {% for movie in movies %}
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm border-0 bg-light">
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h3 class="card-title h5 text-dark fw-bold mb-0">{{ movie.title }}</h3>
+                                
+                                {% if movie.is_public %}
+                                    <span class="badge bg-success small rounded-pill">🌍 Public</span>
+                                {% else %}
+                                    <span class="badge bg-secondary small rounded-pill">🔒 Private</span>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="card-text text-muted small mb-3" style="white-space: pre-line;">
+                                {{ movie.review }}
+                            </p>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            {% if movie.link %}
+                                <a href="{{ movie.link }}" target="_blank" class="btn btn-sm btn-link text-decoration-none p-0">
+                                    🔗 Watch Trailer / Info
+                                </a>
+                            {% else %}
+                                <span></span> {% endif %}
+
+                            {% if genre.owner == request.user %}
+                                <form action="{% url 'watchlist:delete_movie' movie.id %}" method="post" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" 
+                                            class="btn btn-sm btn-outline-danger py-1 px-2 fw-semibold" 
+                                            style="font-size: 12px; border-radius: 4px;"
+                                            onclick="return confirm('Are you sure you want to delete this movie review?');">
+                                        🗑️ Delete
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    {% empty %}
-        <div class="alert alert-warning text-center" role="alert">
-            There are no movies tracked in this genre yet. Click the button above to add one!
-        </div>
-    {% endfor %}
-
-    <div class="mt-4">
-        <a href="{% url 'watchlist:genres' %}" class="text-decoration-none">← Back to All Genres</a>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-light text-center border py-4 text-muted">
+                    No movies have been added to this genre yet.
+                </div>
+            </div>
+        {% endfor %}
     </div>
 {% endblock content %}
