@@ -4,22 +4,20 @@ from django.contrib.auth.models import User
 # Create your models here.
 class Genre(models.Model):
     """ A genre category for movies/shows (e.g., Sci-fi, Anime)."""
-
     name = models.CharField(max_length=200)
     date_added = models.DateTimeField(auto_now_add=True)
     owner = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):
-        """ Return a string represantion of the model."""
+        """ Return a string representation of the model."""
         return self.name
     
 class Movie(models.Model):
-    """ A specific movie or show added to  a genre."""
+    """ A specific movie or show added to a genre."""
     genre = models.ForeignKey(Genre, on_delete=models.CASCADE)
     title = models.CharField(max_length=200)
     review = models.TextField()
-    date_added =  models.DateTimeField(auto_now_add=True)
-    
+    date_added = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         """ Return a string representation of the movie."""
