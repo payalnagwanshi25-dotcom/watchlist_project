@@ -1,13 +1,29 @@
 {% extends 'watchlist/base.html' %}
 
 {% block content %}
-    <p>Add a new genre:</p>
+    <div class="container mt-4" style="max-width: 600px;">
+        <h2 class="text-secondary mb-4">Add a New Genre</h2>
 
-    <form action="{% url 'watchlist:new_genre' %}" method='post'>
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button name="submit">Add genre</button>
-    </form>
-
-    <p><a href="{% url 'watchlist:new_movie' genre.id %}">Add a new movie review</a></p>
+        <div class="card shadow-sm border-0 bg-light p-4">
+            <form action="{% url 'watchlist:new_genre' %}" method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    {{ form.as_p }}
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <!-- Clean green submit button -->
+                    <button type="submit" name="submit" class="btn btn-success shadow-sm">
+                        💾 Save Genre
+                    </button>
+                    
+                    <!-- Cancel button to go back to the genres list safely -->
+                    <a href="{% url 'watchlist:genres' %}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
 {% endblock content %}
