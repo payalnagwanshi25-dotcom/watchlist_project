@@ -13,14 +13,19 @@ class Genre(models.Model):
         return self.name
     
 class Movie(models.Model):
-    """ A specific movie or show added to a genre."""
+    """ A specific movie or show added to a genre. """
     genre = models.ForeignKey(Genre, on_delete=models.CASCADE)
     title = models.CharField(max_length=200)
     review = models.TextField()
+    
+    # ─── NEW FIELDS ADDED HERE ───
+    link = models.URLField(blank=True, null=True)  # Optional link (e.g., IMDb, Trailer)
+    is_public = models.BooleanField(default=False)  # Checkbox to share with everyone
+    # ─────────────────────────────
+
     date_added = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        """ Return a string representation of the movie."""
         if len(self.review) > 50:
             return f"{self.title}:{self.review[:50]}..."
         return f"{self.title}:{self.review}"

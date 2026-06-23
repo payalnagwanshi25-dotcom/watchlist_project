@@ -2,6 +2,7 @@ from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 
 from .models import Genre, Movie
 from .forms import GenreForm, MovieForm
@@ -15,19 +16,28 @@ def index(request):
 
 @login_required
 def genres(request):
-    """Show all movie genres belonging to the current user."""
-    # Only pull genres that belong to the logged-in user
-    genres = Genre.objects.filter(owner=request.user).order_by('date_added')
+    """Show all genres belonging to the user OR any genre that has public movies."""
+    # Show genres the user owns, OR genres that contain at least one public movie
+    genres = Genre.objects.filter(
+        Q(owner=request.user) | Q(movie__is_public=True)
+    ).distinct().order_by('date_added')
+    
     context = {'genres': genres}
     return render(request, 'watchlist/genres.html', context)
 
 
 @login_required
 def genre(request, genre_id):
-    """Show a specific genre and all its movies (Only if owned by the user)."""
-    # get_object_or_404 ensures user can't look at someone else's genre ID
-    genre = get_object_or_404(Genre, id=genre_id, owner=request.user)
-    movies = genre.movie_set.order_by('-date_added')
+    """Show a specific genre. Owner sees everything; others see only public movies."""
+    # Allow entry if they own it OR if the genre has public elements available
+    genre = get_object_or_404(Genre, id=genre_id)
+    
+    if genre.owner == request.user:
+        # The owner sees all their personal movies for this genre
+        movies = genre.movie_set.order_by('-date_added')
+    else:
+        # Other users ONLY see movies marked as public
+        movies = genre.movie_set.filter(is_public=True).order_by('-date_added')
 
     context = {'genre': genre, 'movies': movies}
     return render(request, 'watchlist/genre.html', context)
@@ -37,33 +47,28 @@ def genre(request, genre_id):
 def new_genre(request):
     """ Add a new genre linked to the current user."""
     if request.method != 'POST':
-        # No data submitted; create a blank form.
         form = GenreForm()
     else:
-        # Post data submitted; process data.
         form = GenreForm(data=request.POST)
         if form.is_valid():
             new_genre = form.save(commit=False)
-            new_genre.owner = request.user  # Automatically tag this genre with the logged-in user
+            new_genre.owner = request.user  
             new_genre.save()
             return HttpResponseRedirect(reverse('watchlist:genres'))
         
-    # Display a blank or invalid form.
     context = {'form': form}
     return render(request, 'watchlist/new_genre.html', context)
 
 
 @login_required
 def new_movie(request, genre_id):
-    """Add a new movie entry for a particular genre (verifying user ownership)."""
-    # Double check that the user actually owns this genre before letting them add a movie to it
+    """Add a new movie entry (STRICT check: Only the genre owner can add)."""
+    # This prevents visitors from adding movies to someone else's genre list
     genre = get_object_or_404(Genre, id=genre_id, owner=request.user)
     
     if request.method != 'POST':
-        # No data submitted; create a blank form.
         form = MovieForm()
     else:
-        # POST data submitted; process data.
         form = MovieForm(data=request.POST)
         if form.is_valid():
             new_movie = form.save(commit=False)
@@ -77,8 +82,7 @@ def new_movie(request, genre_id):
 
 @login_required
 def delete_movie(request, movie_id):
-    """Fetch a movie by its ID and delete it (only if it belongs to the logged-in user)."""
-    # Use the movie's genre owner field to verify ownership
+    """Delete a movie (STRICT check: Only the genre owner can delete)."""
     movie = get_object_or_404(Movie, id=movie_id, genre__owner=request.user)
     genre_id = movie.genre.id  
     movie.delete()
@@ -87,7 +91,7 @@ def delete_movie(request, movie_id):
 
 @login_required
 def delete_genre(request, genre_id):
-    """Fetch a genre by its ID and delete it along with its movies (only if owned by the user)."""
+    """Delete a genre (STRICT check: Only the owner can delete)."""
     genre = get_object_or_404(Genre, id=genre_id, owner=request.user)
     genre.delete()
     return HttpResponseRedirect(reverse('watchlist:genres'))

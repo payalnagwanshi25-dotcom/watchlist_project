@@ -1,7 +1,13 @@
 {% extends 'watchlist/base.html' %}
 
 {% block content %}
-    <h1 class="mb-4 text-secondary">Movie Genres</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-secondary mb-0">Movie Genres</h1>
+        <!-- ─── ADDED THIS NEW GENRE BUTTON ─── -->
+        <a href="{% url 'watchlist:new_genre' %}" class="btn btn-primary shadow-sm">
+            ➕ Add New Genre
+        </a>
+    </div>
     
     <div class="list-group shadow-sm mb-4">
         {% for genre in genres %}
@@ -11,10 +17,12 @@
                     {{ genre.name }}
                 </a>
                 
+                <!-- ─── STYLED DELETE BUTTON TO BE COMPACT ─── -->
                 <a href="{% url 'watchlist:delete_genre' genre.id %}" 
-                   class="btn btn-sm btn-outline-danger me-3"
+                   class="btn btn-sm btn-outline-danger me-2 py-1 px-2"
+                   style="font-size: 13px;"
                    onclick="return confirm('Are you sure you want to delete this entire genre and all its movie reviews?');">
-                   🗑️ Delete Genre
+                   🗑️ Delete
                 </a>
 
                 <a href="{% url 'watchlist:genre' genre.id %}" class="btn btn-sm btn-secondary rounded-pill">View Movies →</a>
